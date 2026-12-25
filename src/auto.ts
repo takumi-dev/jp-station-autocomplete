@@ -1,4 +1,9 @@
-import { dictionary, normalizeName, type DictionaryOptions } from './search.js';
+import {
+  dictionary,
+  normalizeName,
+  validEntries,
+  type DictionaryOptions,
+} from './search.js';
 import {
   includesStation,
   type Station,
@@ -14,7 +19,13 @@ export function createSuggester(config: DictionaryOptions = {}) {
   const d = dictionary(config);
   return (text: string, options: SuggestOptions = {}): Station[] => {
     const limit = count(options.limit ?? 10),
-      q = normalizeName(text).replace(/駅$/, '');
+      literal = normalizeName(
+        text
+          .normalize('NFKC')
+          .trim()
+          .replace(/\s+station$/i, ''),
+      ),
+      q = literal.replace(/駅$/, '');
     if (!q) return [];
     const results: { s: Station; score: number }[] = [];
     for (const { s, names } of d) {
@@ -22,18 +33,28 @@ export function createSuggester(config: DictionaryOptions = {}) {
       for (const n of names)
         score = Math.max(
           score,
-          n === q
-            ? 300
-            : n.startsWith(q)
-              ? 200
-              : options.contains && n.includes(q)
-                ? 100
-                : 0,
+          n === literal && literal !== q
+            ? 310
+            : n === q
+              ? 300
+              : n.startsWith(q)
+                ? 200
+                : options.contains && n.includes(q)
+                  ? 100
+                  : 0,
         );
       if (score && includesStation(s, options))
         results.push({
           s,
           score: score - s.name.length + (options.boost?.(s) ?? 0),
+        });
+    }
+    // Only interpret operator or line qualifiers if ordinary typing found no match.
+    if (!results.length) {
+      for (const s of validEntries(q, d, options))
+        results.push({
+          s,
+          score: 300 - s.name.length + (options.boost?.(s) ?? 0),
         });
     }
     return results

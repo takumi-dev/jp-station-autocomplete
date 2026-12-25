@@ -26,6 +26,8 @@ const widget = mountAutocomplete(document.body, { onSelect: console.log });
 
 `suggestStations(text, { limit, contains, prefecture, line, operator, where, boost })` ranks exact and prefix matches. `createSuggester({ source, aliases })` reuses an index. `mountAutocomplete(host, { onSelect, format, label })` handles IME, arrows, Enter and Escape. Call `destroy()` on unmount.
 
+Try `Tokyo Station` or `JR三鷹駅`. If a name includes 駅, the literal match ranks above its shorter form by default. If ordinary matching finds nothing, the suggester also checks a full name qualified by operator or line.
+
 ## Scope and accuracy
 
 9,043 grouped stations. Kana available for 7,381 and Latin spelling for 9,013. Prefectures are approximate, including five nearest-boundary assignments. Treat shared station records as read-only.

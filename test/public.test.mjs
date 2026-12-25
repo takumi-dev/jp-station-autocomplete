@@ -35,3 +35,20 @@ test('custom scoring', () => {
       .some((s) => s.name === '三鷹'),
   );
 });
+
+test('qualified station names respect filters and limits', () => {
+  assert.equal(a.suggestStations('Ｔｏｋｙｏ Station ')[0].name, '東京');
+  assert.equal(a.suggestStations('JR三鷹駅')[0].name, '三鷹');
+  const matches = a.suggestStations('京王線 府中駅', { limit: 1 });
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].prefecture, '東京都');
+  assert.deepEqual(a.suggestStations('JR三鷹駅', { prefecture: '大阪府' }), []);
+});
+
+test('literal station names take priority without hiding the shorter name', () => {
+  const names = a.suggestStations('広島駅').map((s) => s.name);
+  assert.equal(names[0], '広島駅');
+  assert.ok(names.includes('広島'));
+  assert.equal(a.suggestStations('ＪＲ難波')[0].name, 'JR難波');
+  assert.deepEqual(a.suggestStations('駅'), []);
+});
