@@ -8,6 +8,10 @@ Suggest Japanese stations from kanji, kana or Latin input and use the selected s
 
 Type みた and then みたか. Use the arrow keys and Enter to choose 三鷹.
 
+Compare suggestions by line and reading as you type. Select **スマホ幅の要約を見る** for a narrow preview of up to three results. Switch back for all fields.
+
+<img src="docs/views/compact.svg" width="360" alt="駅名の入力候補 · jp-station-autocomplete">
+
 ## Quick start
 
 The standalone HTML demo works offline. A standalone preview archive includes the data. For a regular local build, pass both tarballs as shown below. After publication npm resolves `@takumi_dev/jp-station-data` automatically.
