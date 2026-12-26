@@ -1,25 +1,66 @@
 # jp-station-autocomplete
 
+Suggest Japanese stations from kanji, kana or Latin input and use the selected station ID or coordinates in a search form. Works offline in TypeScript without an API key.
+
 [日本語](README.ja.md) · [Demo](docs/index.html) · [Example](example/main.ts) · [Data](NOTICE.md)
 
-Suggest Japanese stations by name, kana or Latin spelling. TypeScript, offline, no runtime dependencies or API keys.
+## Example · Pick Mitaka as the starting station
+
+Type みた and then みたか. Use the arrow keys and Enter to choose 三鷹.
 
 ## Quick start
 
-Open docs/index.html directly in a browser. For a local install, run npm ci and npm pack in the repository, then install the archive from your application.
+The standalone HTML demo works offline. A standalone preview archive includes the data. For a regular local build, pass both tarballs as shown below. After publication npm resolves `@takumi_dev/jp-station-data` automatically.
 
 ```sh
-npm install /path/to/jp-station-autocomplete-0.1.0.tgz
+npm install /path/to/jp-station-autocomplete-0.1.0.tgz /path/to/takumi_dev-jp-station-data-0.1.0.tgz
 ```
+
+Prepare suggestions for the departure field. Keep the station ID as the submitted value and show a readable label.
 
 ```ts
 import { suggestStations } from 'jp-station-autocomplete';
 
-console.log(suggestStations('ミタ', { prefecture: '東京都', limit: 5 }));
+const suggestions = suggestStations('みたか', { prefecture: '東京都', limit: 5 });
+const choices = suggestions.map(s => ({ value: s.id, label: s.name + '（' + s.prefecture + '）' }));
+console.log(choices[0]?.label ?? '該当なし'); // => 三鷹（東京都）
+```
 
+After the browser page loads, create a form that submits the selected ID as `stationId`.
+
+```ts
 import { mountAutocomplete } from 'jp-station-autocomplete';
-const widget = mountAutocomplete(document.body, { onSelect: console.log });
+const form = document.createElement('form');
+const selected = document.createElement('input');
+selected.type = 'hidden';
+selected.name = 'stationId';
+form.append(selected);
+document.body.append(form);
+const widget = mountAutocomplete(form, {
+  label: '出発駅',
+  onSelect: station => { selected.value = station.id; },
+});
+widget.input.addEventListener('input', () => { selected.value = ''; });
 // On unmount: widget.destroy();
+```
+
+## Add a station alias
+
+`stations()` returns the bundled stations. Each has an `id`, `name`, `lat`, `lng` and `lines`. `kana` and `roman` are optional. `prefectureMethod` distinguishes polygon containment (`polygon`) from nearest-area assignment (`nearest`).
+
+Use `includesStation(station, filter)` for a station and `matchesLine(line, filter)` for a single line. When both `operator` and `line` are specified, the same line must match both.
+
+`normalizeName` normalizes full-width alphanumerics, lowercases Latin letters and converts katakana to hiragana. This example adds 最寄り as an alias for 三鷹. `limit` defaults to ten. In a browser use `widget.input` for the field and `widget.close()` to dismiss suggestions.
+
+Save the following block as `example.mts` in your app and run `node example.mts` with Node.js 22.18 or later. The last comment shows the expected output.
+
+```ts
+import { createSuggester, stations } from 'jp-station-autocomplete';
+
+const station = stations().find(s => s.name === '三鷹');
+if (!station) throw new Error('三鷹');
+const suggest = createSuggester({ aliases: { [station.id]: ['最寄り'] } });
+console.log(suggest('最寄り')[0]?.name); // => 三鷹
 ```
 
 ## Options
@@ -35,6 +76,8 @@ Try `Tokyo Station` or `JR三鷹駅`. If a name includes 駅, the literal match 
 Search uses recorded spellings. Script and width are normalized. Romanization systems vary and some readings are missing. You can add local spellings by station ID.
 
 ## Development
+
+Before the initial release, run `npm pack` in the data repository and seed the npm cache with `npm cache add /path/to/takumi_dev-jp-station-data-0.1.0.tgz` before running the following commands.
 
 ```sh
 npm ci

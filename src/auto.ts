@@ -123,24 +123,31 @@ export function mountAutocomplete(
         options.format?.(s) ??
         s.name + '（' + s.prefecture + '・' + s.lines[0]?.name + '）';
       li.onmousedown = (e) => e.preventDefault();
-      li.onclick = () => choose(i);
+      li.onclick = () => {
+        if (list.children[i] === li) choose(i);
+      };
       list.append(li);
     });
   }
-  input.oninput = () => {
-    if (!composing) update();
+  input.oninput = (event) => {
+    if (!composing && !(event as InputEvent).isComposing) update();
   };
   input.addEventListener('compositionstart', () => {
     composing = true;
     close();
   });
   input.addEventListener('compositionend', () => {
+    if (!composing) return;
     composing = false;
     update();
   });
-  input.onblur = close;
+  input.onblur = () => {
+    composing = false;
+    close();
+  };
   input.onkeydown = (e) => {
-    if (composing || e.isComposing) return;
+    // Some IMEs send the commit key after compositionend with keyCode 229.
+    if (composing || e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Escape') {
       close();
       return;

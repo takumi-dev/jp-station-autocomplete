@@ -52,3 +52,14 @@ test('literal station names take priority without hiding the shorter name', () =
   assert.equal(a.suggestStations('ＪＲ難波')[0].name, 'JR難波');
   assert.deepEqual(a.suggestStations('駅'), []);
 });
+
+test('alias collisions respect region filters and normalized kana', () => {
+  const source = a.stations().filter(s=>s.name==='府中');
+  const aliases = Object.fromEntries(source.map(s=>[s.id,['まちの玄関']]));
+  const suggest = a.createSuggester({source,aliases});
+  assert.equal(suggest('ﾏﾁﾉ').length,4);
+  assert.equal(suggest('まちの玄関駅',{prefecture:'東京都'})[0].prefecture,'東京都');
+  assert.deepEqual(suggest('ﾏﾁﾉ',{prefecture:'大阪府'}),[]);
+  const s = {...source[0],id:'toString'};
+  assert.equal(a.createSuggester({source:[s]})(s.name)[0].id,s.id);
+});
