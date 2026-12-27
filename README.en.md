@@ -20,7 +20,7 @@ Compare suggestions by line and reading as you type. Select **スマホ幅の要
 
 ## Quick start
 
-Open [the demo](docs/index.html) in a browser to try it offline. npm installs `@takumi_dev/jp-station-data` automatically with this package.
+Open [the demo](docs/index.html) in a browser to try it offline. npm installs `jp-station-data` automatically with this package.
 
 ```sh
 npm install jp-station-autocomplete
@@ -29,7 +29,7 @@ npm install jp-station-autocomplete
 Until npm publication, install the exact GitHub release archives together:
 
 ```sh
-npm install https://github.com/takumi-dev/jp-station-data/releases/download/v0.2.0/takumi_dev-jp-station-data-0.2.0.tgz https://github.com/takumi-dev/jp-station-autocomplete/releases/download/v0.1.0/jp-station-autocomplete-0.1.0.tgz
+npm install https://github.com/takumi-dev/jp-station-data/releases/download/v0.2.1/jp-station-data-0.2.1.tgz https://github.com/takumi-dev/jp-station-autocomplete/releases/download/v0.1.0/jp-station-autocomplete-0.1.0.tgz
 ```
 
 Prepare suggestions for the departure field. Keep the station ID as the submitted value and show a readable label.
@@ -117,7 +117,7 @@ Try `Tokyo Station` or `JR立川駅`. If a name includes 駅, the literal match 
 
 ## Scope and accuracy
 
-For the full station list, import `stations()` from `@takumi_dev/jp-station-data`. See the [jp-station-data usage example](https://github.com/takumi-dev/jp-station-data/blob/main/README.en.md#usage).
+For the full station list, import `stations()` from `jp-station-data`. See the [jp-station-data usage example](https://github.com/takumi-dev/jp-station-data/blob/main/README.en.md#usage).
 
 9,043 grouped stations. Kana available for 7,381 and Latin spelling for 9,013. Prefectures are approximate, including five nearest-boundary assignments. Treat shared station records as read-only.
 

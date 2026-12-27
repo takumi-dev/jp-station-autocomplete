@@ -20,16 +20,16 @@
 
 ## 使い方
 
-[docs/index.html](docs/index.html) はブラウザで開くだけで試せます。アプリに導入すると、共通データ `@takumi_dev/jp-station-data` も自動でインストールされます。
+[docs/index.html](docs/index.html) はブラウザで開くだけで試せます。アプリに導入すると、共通データ `jp-station-data` も自動でインストールされます。
 
 ```sh
 npm install jp-station-autocomplete
 ```
 
-npm未公開の間は[GitHub Releases](https://github.com/takumi-dev/jp-station-autocomplete/releases/tag/v0.1.0)の配布物を使用できます。共通データv0.2.0も同じコマンドで指定します。
+npm未公開の間は[GitHub Releases](https://github.com/takumi-dev/jp-station-autocomplete/releases/tag/v0.1.0)の配布物を使用できます。共通データv0.2.1も同じコマンドで指定します。
 
 ```sh
-npm install https://github.com/takumi-dev/jp-station-data/releases/download/v0.2.0/takumi_dev-jp-station-data-0.2.0.tgz https://github.com/takumi-dev/jp-station-autocomplete/releases/download/v0.1.0/jp-station-autocomplete-0.1.0.tgz
+npm install https://github.com/takumi-dev/jp-station-data/releases/download/v0.2.1/jp-station-data-0.2.1.tgz https://github.com/takumi-dev/jp-station-autocomplete/releases/download/v0.1.0/jp-station-autocomplete-0.1.0.tgz
 ```
 
 出発駅の入力欄に表示する候補を作ります。駅名が同じでも区別できるよう、表示用の名前と送信用の駅IDを分けます。
@@ -119,7 +119,7 @@ console.log(suggest('最寄り')[0]?.name); // => 立川
 
 ## データと精度
 
-全国の駅一覧を直接取得するには、[jp-station-data の使い方（`stations()`）](https://github.com/takumi-dev/jp-station-data#使い方)をご覧ください。この関数は `@takumi_dev/jp-station-data` からインポートします。
+全国の駅一覧を直接取得するには、[jp-station-data の使い方（`stations()`）](https://github.com/takumi-dev/jp-station-data#使い方)をご覧ください。この関数は `jp-station-data` からインポートします。
 
 全国9,043駅。かな7,381駅、英字9,013駅を収録。都道府県は簡略境界からの推定で、5駅は最寄りの境界から割り当てています。共有データは読み取り専用として扱ってください。
 
