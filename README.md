@@ -1,36 +1,80 @@
 # jp-station-autocomplete
 
-Suggest Japanese stations from kanji, kana or Latin input and use the selected station ID or coordinates in a search form. Works offline in TypeScript without an API key.
+駅名を途中まで入力すると候補を返します。漢字、かな、英字に対応し、検索フォームで選んだ駅のIDや座標を受け取れます。TypeScriptで利用でき、オフラインで動作します。APIキーは不要です。
 
-[日本語](README.ja.md) · [Demo](docs/index.html) · [Example](example/main.ts) · [Data](NOTICE.md)
+[English](README.en.md) · [デモ](docs/index.html) · [サンプル](example/main.ts) · [出典](NOTICE.md)
 
-## Example · Pick Mitaka as the starting station
+## こんな使い方ができます
 
-Type みた and then みたか. Use the arrow keys and Enter to choose 三鷹.
+- **乗換検索の入力を補う**　「たち」と入力した時点で立川などの候補を表示し、選んだ駅のIDを検索に使えます。
+- **物件検索で駅の候補を絞る**　路線や都道府県を指定し、その条件に合う駅だけを入力候補に表示できます。
+- **社内の呼び名で探す**　「本社最寄り」などの別名を登録して、目的の駅を候補に出せます。
 
-Compare suggestions by line and reading as you type. Select **スマホ幅の要約を見る** for a narrow preview of up to three results. Switch back for all fields.
+## 使用例　乗換検索で「たち」から立川駅を選ぶ
+
+「たち」に「かわ」を加えると候補が絞られます。「タチカワ」や「Tachikawa」でも検索できます。上下キーで候補を選び、Enterで確定します。「結果のJSONをコピー」を押すと、表示中の結果をコピーできます。
+
+入力途中の候補を、路線や読みと合わせて見比べます。「スマホ幅の要約を見る」で、表示中の結果を最大3件まで確認できます。全項目を見るには通常表示に戻してください。
 
 <img src="docs/views/compact.svg" width="360" alt="駅名の入力候補 · jp-station-autocomplete">
 
-## Quick start
+## 使い方
 
-The standalone HTML demo works offline. A standalone preview archive includes the data. For a regular local build, pass both tarballs as shown below. After publication npm resolves `@takumi_dev/jp-station-data` automatically.
+[docs/index.html](docs/index.html) はブラウザで開くだけで試せます。アプリに導入すると、共通データ `@takumi_dev/jp-station-data` も自動でインストールされます。
 
 ```sh
-npm install /path/to/jp-station-autocomplete-0.1.0.tgz /path/to/takumi_dev-jp-station-data-0.1.0.tgz
+npm install jp-station-autocomplete
 ```
 
-Prepare suggestions for the departure field. Keep the station ID as the submitted value and show a readable label.
+npm未公開の間は[GitHub Releases](https://github.com/takumi-dev/jp-station-autocomplete/releases/tag/v0.1.0)の配布物を使用できます。共通データv0.2.0も同じコマンドで指定します。
+
+```sh
+npm install https://github.com/takumi-dev/jp-station-data/releases/download/v0.2.0/takumi_dev-jp-station-data-0.2.0.tgz https://github.com/takumi-dev/jp-station-autocomplete/releases/download/v0.1.0/jp-station-autocomplete-0.1.0.tgz
+```
+
+出発駅の入力欄に表示する候補を作ります。駅名が同じでも区別できるよう、表示用の名前と送信用の駅IDを分けます。
 
 ```ts
 import { suggestStations } from 'jp-station-autocomplete';
 
-const suggestions = suggestStations('みたか', { prefecture: '東京都', limit: 5 });
+const suggestions = suggestStations('たちかわ', { prefecture: '東京都', limit: 5 });
 const choices = suggestions.map(s => ({ value: s.id, label: s.name + '（' + s.prefecture + '）' }));
-console.log(choices[0]?.label ?? '該当なし'); // => 三鷹（東京都）
+console.log(choices[0]?.label ?? '該当なし'); // => 立川（東京都）
 ```
 
-After the browser page loads, create a form that submits the selected ID as `stationId`.
+## 結果のデータ構造
+
+`suggestStations()` と `createSuggester()` で作った関数は、候補を優先順に並べた `Station[]` を返します。空入力や該当なしでは `[]` です。上の例では、先頭候補の駅IDが `suggestions[0]?.id` です。表示用の `label` と `value` はアプリ側で作っています。
+
+駅1件は `Station` です。`id`（駅ID）、`name`（駅名）、`prefecture`（推定都道府県）は文字列、`lat`（緯度）と `lng`（経度）は度単位の数値です。`lines` は `{ operator: string, name: string }` の配列で、各要素に事業者名と路線名が入ります。`kana` と `roman` は未収録なら `undefined` です。`prefectureMethod` は区域内判定なら `'polygon'`、最も近い境界からの推定なら `'nearest'` です。
+
+上の例の先頭候補だけを残した `suggestions.slice(0, 1)` です。
+
+```json
+[
+  {
+    "id": "g:N02:003634:立川",
+    "name": "立川",
+    "lat": 35.697535,
+    "lng": 139.414305,
+    "lines": [
+      {"operator": "東日本旅客鉄道", "name": "中央線"},
+      {"operator": "東日本旅客鉄道", "name": "南武線"},
+      {"operator": "東日本旅客鉄道", "name": "青梅線"}
+    ],
+    "prefecture": "東京都",
+    "kana": "たちかわ",
+    "roman": "Tachikawa",
+    "prefectureMethod": "polygon"
+  }
+]
+```
+
+### 入力欄で候補を選ぶ
+
+`mountAutocomplete()` は入力欄 `input` と、候補を閉じる `close()`、部品を取り外す `destroy()` を返します。`onSelect` には選択した `Station` が渡されます。
+
+ブラウザでは、選択した駅のIDをフォームの `stationId` に入れて送信できます。ページの読み込み後に実行してください。
 
 ```ts
 import { mountAutocomplete } from 'jp-station-autocomplete';
@@ -45,43 +89,43 @@ const widget = mountAutocomplete(form, {
   onSelect: station => { selected.value = station.id; },
 });
 widget.input.addEventListener('input', () => { selected.value = ''; });
-// On unmount: widget.destroy();
+// 画面を外すときに widget.destroy(); を呼びます。
 ```
 
-## Add a station alias
+## 駅に別名を付けて検索する
 
-`stations()` returns the bundled stations. Each has an `id`, `name`, `lat`, `lng` and `lines`. `kana` and `roman` are optional. `prefectureMethod` distinguishes polygon containment (`polygon`) from nearest-area assignment (`nearest`).
+`includesStation(駅, 条件)` は駅全体、`matchesLine(路線, 条件)` は1路線を判定します。`operator` と `line` を両方指定すると、同じ路線で両方が一致する駅が対象です。
 
-Use `includesStation(station, filter)` for a station and `matchesLine(line, filter)` for a single line. When both `operator` and `line` are specified, the same line must match both.
+`normalizeName` は全角英数字を半角に、英字を小文字に、カタカナをひらがなにそろえます。下の例では立川駅を「最寄り」でも検索できます。`limit` の既定値は10件です。ブラウザでは `widget.input` で入力欄を参照でき、`widget.close()` で候補だけを閉じられます。
 
-`normalizeName` normalizes full-width alphanumerics, lowercases Latin letters and converts katakana to hiragana. This example adds 最寄り as an alias for 三鷹. `limit` defaults to ten. In a browser use `widget.input` for the field and `widget.close()` to dismiss suggestions.
-
-Save the following block as `example.mts` in your app and run `node example.mts` with Node.js 22.18 or later. The last comment shows the expected output.
+次の例をアプリのフォルダに `example.mts` として保存し、Node.js 22.18以降で `node example.mts` を実行すると、末尾のコメントと同じ結果になります。
 
 ```ts
-import { createSuggester, stations } from 'jp-station-autocomplete';
+import { createSuggester, suggestStations } from 'jp-station-autocomplete';
 
-const station = stations().find(s => s.name === '三鷹');
-if (!station) throw new Error('三鷹');
+const [station] = suggestStations('立川', { prefecture: '東京都', limit: 1 });
+if (!station) throw new Error('立川');
 const suggest = createSuggester({ aliases: { [station.id]: ['最寄り'] } });
-console.log(suggest('最寄り')[0]?.name); // => 三鷹
+console.log(suggest('最寄り')[0]?.name); // => 立川
 ```
 
-## Options
+## 設定
 
-`suggestStations(text, { limit, contains, prefecture, line, operator, where, boost })` ranks exact and prefix matches. `createSuggester({ source, aliases })` reuses an index. `mountAutocomplete(host, { onSelect, format, label })` handles IME, arrows, Enter and Escape. Call `destroy()` on unmount.
+漢字・かな・英字で検索します。boost で順位調整、contains で部分一致を追加できます。createSuggester は駅IDごとに別名を追加できます。mountAutocomplete は日本語変換中の選択を抑制します。
 
-Try `Tokyo Station` or `JR三鷹駅`. If a name includes 駅, the literal match ranks above its shorter form by default. If ordinary matching finds nothing, the suggester also checks a full name qualified by operator or line.
+`Tokyo Station` や `JR立川駅` でも検索できます。標準の並び順では「広島駅」のように「駅」までが正式名の場合、完全一致を「広島」より上に表示します。通常の候補がないときは事業者名や路線名を含む駅名も照合します。
 
-## Scope and accuracy
+`suggestStations` は完全一致と前方一致を優先し、`limit`、`prefecture`、`line`、`operator`、`where` を指定できます。`createSuggester({ source, aliases })` で索引を再利用します。画面では `onSelect`、`format`、`label` を指定でき、矢印・Enter・Escapeに対応します。画面を外す際は `destroy()` を呼びます。文字種や全半角を正規化しますが、ローマ字や読みの表記には揺れがあります。
 
-9,043 grouped stations. Kana available for 7,381 and Latin spelling for 9,013. Prefectures are approximate, including five nearest-boundary assignments. Treat shared station records as read-only.
+## データと精度
 
-Search uses recorded spellings. Script and width are normalized. Romanization systems vary and some readings are missing. You can add local spellings by station ID.
+全国の駅一覧を直接取得するには、[jp-station-data の使い方（`stations()`）](https://github.com/takumi-dev/jp-station-data#使い方)をご覧ください。この関数は `@takumi_dev/jp-station-data` からインポートします。
 
-## Development
+全国9,043駅。かな7,381駅、英字9,013駅を収録。都道府県は簡略境界からの推定で、5駅は最寄りの境界から割り当てています。共有データは読み取り専用として扱ってください。
 
-Before the initial release, run `npm pack` in the data repository and seed the npm cache with `npm cache add /path/to/takumi_dev-jp-station-data-0.1.0.tgz` before running the following commands.
+すべての読みやローマ字表記を網羅していません。画面の破棄時は destroy() を呼んでください。
+
+## 開発
 
 ```sh
 npm ci
@@ -89,4 +133,4 @@ npm test
 npm run demo
 ```
 
-Use Node 22.14+ or 24. See [contributing](CONTRIBUTING.md) and [data credits](NOTICE.md). Code is MIT.
+Node 22.14以降または24を推奨します。[開発手順](CONTRIBUTING.md)と[出典](NOTICE.md)もご覧ください。コードはMITライセンスです。

@@ -25,7 +25,7 @@ function fixture() {
 function mount() {
   const host = fixture(), selected = [];
   const {input} = api.mountAutocomplete(host, {
-    source:[{id:'a',name:'三鷹',kana:'みたか',prefecture:'東京都',lines:[]}],
+    source:[{id:'a',name:'立川',kana:'たちかわ',prefecture:'東京都',lines:[]}],
     onSelect:s=>selected.push(s.id),
   });
   const list = host.children[0].children[1];
@@ -34,7 +34,7 @@ function mount() {
 test('committing an IME composition is separate from choosing a suggestion', () => {
   const {input,list,selected} = mount();
   input.oncompositionstart();
-  input.value='ﾐﾀｶ';
+  input.value='ﾀﾁｶﾜ';
   input.oninput({isComposing:true});
   input.onkeydown({key:'Enter',isComposing:true});
   assert.equal(list.hidden,true);
@@ -45,12 +45,12 @@ test('committing an IME composition is separate from choosing a suggestion', () 
   assert.deepEqual(selected,[]);
   input.onkeydown({key:'Enter',preventDefault(){}});
   assert.deepEqual(selected,['a']);
-  assert.equal(input.value,'三鷹');
+  assert.equal(input.value,'立川');
   assert.equal(input.getAttribute('aria-expanded'),'false');
 });
 test('late events and stale taps cannot reopen or select an obsolete result', () => {
   const {input,list,selected} = mount();
-  input.value='み';
+  input.value='た';
   input.oninput({isComposing:true});
   assert.equal(list.hidden,true);
   input.oninput({});
