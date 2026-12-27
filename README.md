@@ -134,3 +134,14 @@ npm run demo
 ```
 
 Node 22.14以降または24を推奨します。[開発手順](CONTRIBUTING.md)と[出典](NOTICE.md)もご覧ください。コードはMITライセンスです。
+
+## ブラウザ組み込み例（CDN）
+
+[予約フォームの最寄り駅入力](https://takumi-dev.github.io/jp-station-autocomplete/embed.html) のサンプルは、選択した駅名・駅ID・路線を実際のフォームに反映します。ES Modules対応ブラウザでバージョン固定のCDNから直接読み込めます。npmやバンドラーは不要です。公開前のローカル確認では、docsをHTTPサーバーで配信し、embed.html?local=1 を開きます。
+
+```html
+<script type="module">
+  import { mountAutocomplete } from "https://cdn.jsdelivr.net/gh/takumi-dev/jp-station-autocomplete@v0.1.0/docs/browser.mjs";
+  // See docs/embed.html for the complete form integration.
+</script>
+```

@@ -132,3 +132,14 @@ npm run demo
 ```
 
 Use Node 22.14+ or 24. See [contributing](CONTRIBUTING.md) and [data credits](NOTICE.md). Code is MIT.
+
+## Browser integration (CDN)
+
+[Browser form example](https://takumi-dev.github.io/jp-station-autocomplete/embed.html): Type part of a station name and select a suggestion to populate a booking form. The fixed-version CDN ES module requires no npm install, API key or bundler. For local development, serve docs over HTTP and open embed.html?local=1.
+
+```html
+<script type="module">
+  import { mountAutocomplete } from "https://cdn.jsdelivr.net/gh/takumi-dev/jp-station-autocomplete@v0.1.0/docs/browser.mjs";
+  // See docs/embed.html for the complete form integration.
+</script>
+```
